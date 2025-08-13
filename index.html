@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b5fff" />
+  <title>NEPSE Signals</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <style>
+    :root{--pad:16px;--gap:12px;--radius:16px;--muted:#666}
+    *{box-sizing:border-box}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;margin:0;background:#f7f8fb;color:#111}
+    header{position:sticky;top:0;background:#fff;border-bottom:1px solid #eee;padding:12px var(--pad);display:flex;justify-content:space-between;align-items:center;z-index:5}
+    h1{font-size:18px;margin:0}
+    .muted{color:var(--muted);font-size:12px}
+    main{padding:var(--pad);display:grid;gap:var(--gap)}
+    .card{background:#fff;border:1px solid #eee;border-radius:var(--radius);padding:var(--pad);box-shadow:0 1px 4px rgba(0,0,0,0.04)}
+    .controls{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--gap)}
+    .controls label{font-size:12px;color:#333}
+    .controls input, .controls select, .controls button{width:100%;padding:10px;border:1px solid #ddd;border-radius:12px}
+    .controls button{border:0;background:#0b5fff;color:#fff;font-weight:600}
+
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid #eee;font-size:14px}
+    th{font-weight:600;text-align:left;background:#fafafa}
+    tr.BUY{background:#eafaf1}
+    tr.SELL{background:#fff0f0}
+    tr.HOLD{background:#f6f7ff}
+
+    /* Mobile: turn table into cards */
+    @media (max-width:680px){
+      table{display:none}
+      .grid{display:grid;grid-template-columns:1fr;gap:var(--gap)}
+      .item{background:#fff;border:1px solid #eee;border-radius:var(--radius);padding:var(--pad)}
+      .item .row{display:flex;justify-content:space-between;margin-bottom:6px}
+      .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+      .tag.BUY{background:#c5f1d8}
+      .tag.SELL{background:#ffd6d6}
+      .tag.HOLD{background:#dfe5ff}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>NEPSE Signals</h1>
+      <div class="muted" id="updated">Loading…</div>
+    </div>
+    <button id="installBtn" style="display:none;padding:8px 12px;border-radius:12px;border:0;background:#111;color:#fff">Install</button>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2 style="margin-top:0;font-size:16px">Try your own parameters</h2>
+      <div class="muted" style="margin-bottom:8px">Client-side sandbox (no repo change). Uses latest OHLC for the selected symbol.</div>
+      <div class="controls">
+        <label>Symbol
+          <select id="symbolSel"></select>
+        </label>
+        <label>Bars (max 180)
+          <input id="bars" type="number" min="50" max="180" value="120" />
+        </label>
+        <label>SMA Fast
+          <input id="smaFast" type="number" min="3" max="100" value="10" />
+        </label>
+        <label>SMA Slow
+          <input id="smaSlow" type="number" min="5" max="200" value="30" />
+        </label>
+        <label>RSI Period
+          <input id="rsiPeriod" type="number" min="5" max="50" value="14" />
+        </label>
+        <label>RSI Buy ≥
+          <input id="rsiBuy" type="number" min="1" max="99" value="50" />
+        </label>
+        <label>RSI Sell ≤
+          <input id="rsiSell" type="number" min="1" max="99" value="50" />
+        </label>
+        <button id="runBtn">Recompute</button>
+      </div>
+      <div id="sandboxOut" style="margin-top:10px;font-size:14px"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;font-size:16px">Live Board</h2>
+      <div class="muted">Server signals (autoupdated on schedule)</div>
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Close</th>
+            <th>SMA Fast</th>
+            <th>SMA Slow</th>
+            <th>RSI</th>
+            <th>Signal</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="card">
+      <p class="muted">Educational use only. Not financial advice.</p>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+  <script>
+    // Register service worker (PWA)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'))
+    }
+
+    // Install prompt
+    let deferredPrompt; 
+    const btn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => { 
+      e.preventDefault(); 
+      deferredPrompt = e; 
+      btn.style.display='block'; 
+    });
+    btn.addEventListener('click', async () => { 
+      if(!deferredPrompt) return; 
+      deferredPrompt.prompt(); 
+      await deferredPrompt.userChoice; 
+      deferredPrompt=null; 
+      btn.style.display='none'; 
+    });
+  </script>
+</body>
+</html>

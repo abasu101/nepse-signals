@@ -1,0 +1,25 @@
+{
+  "updated_at": "2025-08-13T19:08:11.617966+00:00",
+  "results": [
+    {
+      "symbol": "NABIL",
+      "error": "404 Client Error: Not Found for url: https://data.nepse.bot/history?symbol=NABIL&limit=120"
+    },
+    {
+      "symbol": "NICA",
+      "error": "404 Client Error: Not Found for url: https://data.nepse.bot/history?symbol=NICA&limit=120"
+    },
+    {
+      "symbol": "NIFRA",
+      "error": "404 Client Error: Not Found for url: https://data.nepse.bot/history?symbol=NIFRA&limit=120"
+    },
+    {
+      "symbol": "NTC",
+      "error": "404 Client Error: Not Found for url: https://data.nepse.bot/history?symbol=NTC&limit=120"
+    },
+    {
+      "symbol": "SHIVM",
+      "error": "404 Client Error: Not Found for url: https://data.nepse.bot/history?symbol=SHIVM&limit=120"
+    }
+  ]
+}
